@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#08765f" />
+  <title>Sistem Pengurusan Asrama | SMK Tengku Kudin Raub</title>
+  <meta name="description" content="Sistem pengurusan Asrama SMK Tengku Kudin Raub untuk pelajar, warden, penyelia dan pentadbir." />
+  <link rel="icon" href="assets/logo-sekolah.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="authView" class="auth-shell">
+    <div class="auth-brand">
+      <img src="assets/logo-sekolah.png" alt="Logo SMK Tengku Kudin Raub" class="auth-logo" />
+      <p class="eyebrow">SMK TENGKU KUDIN RAUB</p>
+      <h1>Sistem Pengurusan Asrama</h1>
+      <p class="auth-subtitle">Urus penghuni, aduan, laporan harian dan maklumat asrama dalam satu sistem.</p>
+      <div class="feature-list">
+        <div><span>✓</span> Pendaftaran akaun sendiri</div>
+        <div><span>✓</span> Aduan pelajar kepada warden</div>
+        <div><span>✓</span> Laporan harian dan cetakan</div>
+        <div><span>✓</span> Kawalan akses mengikut peranan</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active">Log Masuk</button>
+        <button id="signupTab" class="tab">Daftar Akaun</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>E-mel
+          <input id="loginEmail" type="email" placeholder="nama@email.com" required />
+        </label>
+        <label>Kata laluan
+          <input id="loginPassword" type="password" placeholder="Sekurang-kurangnya 6 aksara" minlength="6" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Log Masuk</button>
+        <button id="demoBtn" class="btn btn-outline" type="button">Lihat Mod Demo</button>
+        <p class="helper">Mod demo menyimpan data pada pelayar ini sahaja. Untuk penggunaan sebenar, sambungkan Supabase.</p>
+      </form>
+
+      <form id="signupForm" class="auth-form hidden">
+        <label>Nama penuh
+          <input id="signupName" type="text" placeholder="Nama seperti kad pengenalan" required />
+        </label>
+        <div class="field-grid">
+          <label>Peranan
+            <select id="signupRole" required>
+              <option value="pelajar">Pelajar</option>
+              <option value="warden">Warden</option>
+              <option value="penyelia">Penyelia</option>
+              <option value="pentadbir">Pentadbir</option>
+            </select>
+          </label>
+          <label>Asrama
+            <select id="signupHostel" required>
+              <option value="Aspura">Aspura</option>
+              <option value="Aspuri">Aspuri</option>
+              <option value="Wawasan">Wawasan</option>
+            </select>
+          </label>
+        </div>
+        <label>No. telefon
+          <input id="signupPhone" type="tel" placeholder="01X-XXXXXXX" />
+        </label>
+        <label>E-mel
+          <input id="signupEmail" type="email" placeholder="nama@email.com" required />
+        </label>
+        <label>Kata laluan
+          <input id="signupPassword" type="password" placeholder="Sekurang-kurangnya 6 aksara" minlength="6" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Daftar Akaun</button>
+        <p class="helper">Akaun warden, penyelia dan pentadbir perlu disahkan oleh pentadbir sistem selepas pendaftaran.</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <img src="assets/logo-sekolah.png" alt="Logo sekolah" />
+        <div><strong>Pengurusan Asrama</strong><small>SMK Tengku Kudin Raub</small></div>
+      </div>
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="residents">♙ <span>Penghuni</span></button>
+        <button class="nav-item" data-page="complaints">! <span>Aduan</span></button>
+        <button class="nav-item" data-page="reports">▤ <span>Laporan Harian</span></button>
+        <button class="nav-item" data-page="announcements">◉ <span>Pengumuman</span></button>
+        <button class="nav-item admin-only" data-page="users">⚙ <span>Pengguna</span></button>
+      </nav>
+      <div class="side-footer">
+        <span id="connectionBadge" class="status-badge">Mod Demo</span>
+        <button id="logoutBtn" class="btn btn-danger-soft">Log Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn" aria-label="Buka menu">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="todayText"></p>
+        </div>
+        <div class="profile-chip">
+          <div id="profileInitial" class="avatar">A</div>
+          <div><strong id="profileName">Pengguna</strong><small id="profileRole">Pelajar</small></div>
+        </div>
+      </header>
+
+      <section id="dashboardPage" class="page active">
+        <div class="welcome-card">
+          <div><p class="eyebrow">SELAMAT DATANG</p><h3 id="welcomeName">Pengguna</h3><p>Semak ringkasan operasi asrama hari ini.</p></div>
+          <img src="assets/logo-sekolah.png" alt="Logo sekolah" />
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">♙</span><div><small>Jumlah Penghuni</small><strong id="statResidents">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon">!</span><div><small>Aduan Belum Selesai</small><strong id="statComplaints">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon">▤</span><div><small>Laporan Bulan Ini</small><strong id="statReports">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><div><small>Kehadiran Hari Ini</small><strong id="statAttendance">96%</strong></div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-head"><h3>Aduan Terkini</h3><button class="link-btn" data-go="complaints">Lihat semua</button></div>
+            <div id="recentComplaints" class="list-empty">Belum ada aduan.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h3>Pengumuman</h3><button class="link-btn" data-go="announcements">Lihat semua</button></div>
+            <div id="recentAnnouncements" class="list-empty">Belum ada pengumuman.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="residentsPage" class="page">
+        <div class="section-toolbar">
+          <div class="search-box"><input id="residentSearch" type="search" placeholder="Cari nama, bilik atau kelas..." /></div>
+          <button id="addResidentBtn" class="btn btn-primary staff-only">+ Tambah Penghuni</button>
+        </div>
+        <div class="panel table-wrap"><table><thead><tr><th>Nama</th><th>Asrama</th><th>Bilik</th><th>Kelas</th><th>Status</th><th></th></tr></thead><tbody id="residentTable"></tbody></table></div>
+      </section>
+
+      <section id="complaintsPage" class="page">
+        <div class="section-toolbar"><div><h3>Rekod Aduan</h3><p class="muted">Aduan kerosakan, keselamatan, disiplin atau kebajikan.</p></div><button id="addComplaintBtn" class="btn btn-primary">+ Buat Aduan</button></div>
+        <div id="complaintCards" class="card-list"></div>
+      </section>
+
+      <section id="reportsPage" class="page">
+        <div class="section-toolbar"><div><h3>Laporan Harian Warden</h3><p class="muted">Simpan dan cetak laporan pemantauan harian.</p></div><button id="addReportBtn" class="btn btn-primary staff-only">+ Laporan Baharu</button></div>
+        <div id="reportCards" class="card-list"></div>
+      </section>
+
+      <section id="announcementsPage" class="page">
+        <div class="section-toolbar"><div><h3>Pengumuman Asrama</h3><p class="muted">Makluman penting untuk semua penghuni.</p></div><button id="addAnnouncementBtn" class="btn btn-primary staff-only">+ Pengumuman</button></div>
+        <div id="announcementCards" class="card-list"></div>
+      </section>
+
+      <section id="usersPage" class="page">
+        <div class="section-toolbar"><div><h3>Pengurusan Pengguna</h3><p class="muted">Sahkan atau nyahaktifkan akaun pengguna.</p></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Nama</th><th>E-mel</th><th>Peranan</th><th>Asrama</th><th>Status</th></tr></thead><tbody id="userTable"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="formModal" class="modal">
+    <form method="dialog" class="modal-card" id="dynamicForm">
+      <div class="modal-head"><h3 id="modalTitle">Borang</h3><button class="icon-btn" value="cancel" aria-label="Tutup">×</button></div>
+      <div id="modalFields"></div>
+      <div class="modal-actions"><button class="btn btn-outline" value="cancel">Batal</button><button id="modalSave" class="btn btn-primary" value="default">Simpan</button></div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
